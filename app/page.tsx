@@ -22,16 +22,25 @@ export default function HomePage() {
     if (!keyPresent) return;
     tmdb<{ results: Media[] }>('/trending/all/week')
       .then(async (d) => {
-        const pick = (d.results ?? []).find((m) => m.backdrop_path && m.media_type !== 'person');
-        if (!pick) return;
-        setHero(pick);
-        const type = pick.media_type === 'tv' ? 'tv' : 'movie';
-        try {
-          const v = await tmdb<{ results: Video[] }>(`/${type}/${pick.id}/videos`, { language: 'en-US' });
-          setVideo(trailerOf(v));
-        } catch {
-          setVideo(null);
+        const pool = (d.results ?? []).filter((m) => m.backdrop_path && m.media_type !== 'person').slice(0, 6);
+        if (!pool.length) return;
+        // prefer a title that actually has a trailer, so the hero button always plays something
+        for (const pick of pool) {
+          const type = pick.media_type === 'tv' ? 'tv' : 'movie';
+          try {
+            const v = await tmdb<{ results: Video[] }>(`/${type}/${pick.id}/videos`, { language: 'en-US' });
+            const t = trailerOf(v);
+            if (t) {
+              setHero(pick);
+              setVideo(t);
+              return;
+            }
+          } catch {
+            /* keep looking */
+          }
         }
+        setHero(pool[0]);
+        setVideo(null);
       })
       .catch((e) => setError(String(e)));
   }, [keyPresent]);
