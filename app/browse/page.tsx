@@ -8,6 +8,7 @@ import { GridSkeleton } from '@/components/Skeletons';
 import { hasKey } from '@/lib/config';
 import { tmdb, type Media } from '@/lib/tmdb';
 import { MOVIE_GENRES, TV_GENRES } from '@/lib/genres';
+import { maProviders, type Provider } from '@/lib/providers';
 
 const SORTS = [
   { key: 'popularity', label: 'الأكثر رواجاً', value: 'popularity.desc' },
@@ -25,6 +26,8 @@ function Inner() {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [provider, setProvider] = useState<number | null>(null);
+  const [provs, setProvs] = useState<Provider[]>([]);
   const sentinel = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -35,6 +38,8 @@ function Inner() {
     if (g) setGenre(Number(g));
     const s = p.get('sort');
     if (s) setSort(s);
+    const pr = p.get('provider');
+    if (pr) setProvider(Number(pr));
   }, []);
 
   useEffect(() => {
@@ -43,7 +48,11 @@ function Inner() {
     setDone(false);
     setFailed(false);
     setLoading(true);
-  }, [type, genre, sort]);
+  }, [type, genre, sort, provider]);
+
+  useEffect(() => {
+    maProviders().then(setProvs).catch(() => setProvs([]));
+  }, []);
 
   useEffect(() => {
     if (!hasKey() || done) return;
@@ -51,6 +60,10 @@ function Inner() {
     const sortValue = SORTS.find((s) => s.key === sort)?.value ?? 'popularity.desc';
     const params: Record<string, string | number> = { sort_by: sortValue, page, 'vote_count.gte': sort === 'rating' ? 200 : 0 };
     if (genre) params.with_genres = genre;
+    if (provider) {
+      params.with_watch_providers = provider;
+      params.watch_region = 'MA';
+    }
     if (sort === 'release') {
       if (type === 'movie') params['primary_release_date.lte'] = new Date().toISOString().slice(0, 10);
       else params['first_air_date.lte'] = new Date().toISOString().slice(0, 10);
@@ -72,7 +85,7 @@ function Inner() {
     return () => {
       alive = false;
     };
-  }, [type, genre, sort, page, done, reloadKey]);
+  }, [type, genre, sort, page, done, reloadKey, provider]);
 
   const loadMore = useCallback(() => {
     if (!loading && !done) setPage((p) => p + 1);
@@ -112,6 +125,30 @@ function Inner() {
           </button>
         ))}
       </div>
+
+      {provs.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setProvider(null)}
+            className={`rounded-full border px-3 py-1 text-[11px] ${provider === null ? 'border-brand bg-brand/15 text-brand' : 'border-white/15 text-white/60'}`}
+          >
+            كل المنصات
+          </button>
+          {provs.map((pr) => (
+            <button
+              key={pr.provider_id}
+              onClick={() => setProvider(pr.provider_id)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] ${provider === pr.provider_id ? 'border-brand bg-brand/15 text-brand' : 'border-white/15 text-white/60 hover:text-white'}`}
+            >
+              {pr.logo_path && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`https://image.tmdb.org/t/p/w45${pr.logo_path}`} alt={pr.provider_name} className="h-4 w-4 rounded" />
+              )}
+              {pr.provider_name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button onClick={() => setGenre(null)} className={`rounded-full border px-3 py-1 text-[11px] ${genre === null ? 'border-white bg-white text-black' : 'border-white/15 text-white/60'}`}>كل التصنيفات</button>

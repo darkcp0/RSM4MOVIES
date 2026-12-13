@@ -69,9 +69,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BootOK />
         <Nav />
         <main>{children}</main>
-        <footer className="mt-16 border-t border-white/5 px-4 py-10 text-center text-xs text-muted">
-          <p>بيانات الأفلام والمسلسلات والتقييمات والإعلانات من The Movie Database (TMDB).</p>
-          <p className="mt-2 opacity-60">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <footer className="mt-16 border-t border-white/5 px-4 py-10 text-center">
+          <a
+            href="https://www.themoviedb.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block opacity-40 transition hover:opacity-70"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/tmdb-logo.svg`} alt="TMDB" className="h-3.5 w-auto" />
+          </a>
+          <p className="mx-auto mt-3 max-w-md text-[10px] leading-5 text-white/30">
+            This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+          </p>
         </footer>
       </body>
     </html>

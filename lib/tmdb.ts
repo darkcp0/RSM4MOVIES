@@ -100,16 +100,34 @@ export function img(path: string | null | undefined, size = 'w500'): string | nu
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 }
 
+/** Best playable video for a title: official YouTube trailer first, then teaser, featurette, clip. */
 export function trailerOf(videos?: { results: Video[] }): Video | null {
   if (!videos?.results?.length) return null;
   const yt = videos.results.filter((v) => v.site === 'YouTube');
-  return (
-    yt.find((v) => v.type === 'Trailer' && v.official) ||
-    yt.find((v) => v.type === 'Trailer') ||
-    yt.find((v) => v.type === 'Teaser') ||
-    yt.find((v) => v.type === 'Featurette') ||
-    yt.find((v) => v.type === 'Clip') ||
-    yt[0] ||
-    null
-  );
+  const byLang = (list: Video[]) =>
+    list.find((v) => (v as Video & { iso_639_1?: string }).iso_639_1 === 'ar') ||
+    list.find((v) => (v as Video & { iso_639_1?: string }).iso_639_1 === 'en') ||
+    list[0];
+  const tiers = [
+    yt.filter((v) => v.type === 'Trailer' && v.official),
+    yt.filter((v) => v.type === 'Trailer'),
+    yt.filter((v) => v.type === 'Teaser'),
+    yt.filter((v) => v.type === 'Featurette'),
+    yt.filter((v) => v.type === 'Clip'),
+    yt,
+  ];
+  for (const tier of tiers) {
+    const pick = byLang(tier);
+    if (pick) return pick;
+  }
+  return null;
 }
+
+export const youtubeWatchUrl = (key: string): string => `https://www.youtube.com/watch?v=${key}`;
+
+/** Used when a title has no video at all: send people to YouTube search instead of a dead button. */
+export const youtubeSearchUrl = (title: string): string =>
+  `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} إعلان رسمي trailer`)}`;
+
+export const videoWatchUrl = (v: Video): string =>
+  v.site === 'YouTube' ? youtubeWatchUrl(v.key) : `https://vimeo.com/${v.key}`;

@@ -43,13 +43,14 @@ export default function Hero({ item, video, onPlay }: { item: Media; video: Vide
             {item.overview || 'لا يوجد وصف بالعربية لهذا العمل.'}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              onClick={onPlay}
-              disabled={!video}
-              className="inline-flex items-center gap-2 rounded bg-white px-6 py-2.5 text-sm font-extrabold text-black transition hover:bg-white/90 disabled:opacity-50"
-            >
-              <Play size={18} className="fill-black" strokeWidth={0} /> {video ? 'شاهد الإعلان' : 'لا يوجد إعلان'}
-            </button>
+            {video && (
+              <button
+                onClick={onPlay}
+                className="inline-flex items-center gap-2 rounded bg-white px-6 py-2.5 text-sm font-extrabold text-black transition hover:bg-white/90"
+              >
+                <Play size={18} className="fill-black" strokeWidth={0} /> شاهد الإعلان
+              </button>
+            )}
             <Link href={hrefOf(item)} className="inline-flex items-center gap-2 rounded bg-white/20 px-6 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/30">
               <Info size={18} /> التفاصيل
             </Link>
