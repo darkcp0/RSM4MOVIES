@@ -67,7 +67,7 @@ export default function TrailerModal({ video, title, onClose }: { video: Video; 
     let dead = false;
     let player: YTPlayer | null = null;
     // only state 1 means it really plays; buffering alone can sit behind a bot check forever
-    const slow = setTimeout(() => setStatus((s) => (s === 'loading' ? 'slow' : s)), 15000);
+    const slow = setTimeout(() => setStatus((s) => (s === 'loading' ? 'slow' : s)), 8000);
     loadYouTubeApi()
       .then((YT) => {
         if (dead || !holder.current) return;
