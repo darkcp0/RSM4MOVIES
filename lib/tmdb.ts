@@ -50,20 +50,35 @@ export interface Details extends Media {
 
 const cache = new Map<string, Promise<unknown>>();
 
+async function fetchJson<T>(url: string): Promise<T> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`TMDB ${r.status}`);
+      return (await r.json()) as T;
+    } catch (err) {
+      last = err;
+      if (attempt === 0) await new Promise((res) => setTimeout(res, 700));
+    }
+  }
+  throw last instanceof Error ? last : new Error('TMDB_UNREACHABLE');
+}
+
+
 export async function tmdb<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   if (!hasKey()) throw new Error('TMDB_KEY_MISSING');
   const qs = new URLSearchParams({ api_key: TMDB_KEY, language: 'ar-SA', ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
   const url = `${TMDB_BASE}${path}?${qs.toString()}`;
-  if (!cache.has(url)) {
-    cache.set(
-      url,
-      fetch(url).then((r) => {
-        if (!r.ok) throw new Error(`TMDB ${r.status}`);
-        return r.json();
-      })
-    );
-  }
-  return cache.get(url) as Promise<T>;
+  const hit = cache.get(url) as Promise<T> | undefined;
+  if (hit) return hit;
+  // one retry: mobile networks drop the first request often enough to matter
+  const pending = fetchJson<T>(url).catch((err) => {
+    cache.delete(url);
+    throw err;
+  });
+  cache.set(url, pending);
+  return pending;
 }
 
 /** Arabic first, English fallback when a field is empty. */

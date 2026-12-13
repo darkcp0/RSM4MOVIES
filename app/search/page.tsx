@@ -21,6 +21,8 @@ function Inner() {
   const [results, setResults] = useState<Media[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(24);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const sentinel = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -43,17 +45,22 @@ function Inner() {
     }
     let alive = true;
     setLoading(true);
+    setFailed(false);
     tmdb<{ results: Media[] }>('/search/multi', { query: debounced, include_adult: 'false' })
       .then((d) => {
         if (!alive) return;
         setResults((d.results ?? []).filter((m) => m.media_type === 'movie' || m.media_type === 'tv'));
       })
-      .catch(() => alive && setResults([]))
+      .catch(() => {
+        if (!alive) return;
+        setFailed(true);
+        setResults([]);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [debounced]);
+  }, [debounced, reloadKey]);
 
   const shown = useMemo(() => {
     const list = (results ?? []).filter((m) => (filter === 'all' ? true : m.media_type === filter));
@@ -65,6 +72,7 @@ function Inner() {
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver((e) => {
       if (e[0].isIntersecting) loadMore();
     }, { rootMargin: '500px' });
@@ -105,6 +113,16 @@ function Inner() {
       <div className="mt-6">
         {loading ? (
           <GridSkeleton n={18} />
+        ) : failed ? (
+          <div className="py-20 text-center">
+            <p className="text-sm text-muted">تعذّر الوصول إلى TMDB. تحقّق من اتصالك بالإنترنت.</p>
+            <button
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="mt-5 rounded-full border border-white/20 px-5 py-2 text-xs font-bold text-white/80 hover:border-white/50 hover:text-white"
+            >
+              إعادة المحاولة
+            </button>
+          </div>
         ) : !debounced ? (
           <p className="py-20 text-center text-sm text-muted">اكتب اسماً للبحث. النتائج تظهر أثناء الكتابة.</p>
         ) : shown.length === 0 ? (

@@ -23,6 +23,8 @@ function Inner() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const sentinel = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ function Inner() {
     setPages([]);
     setPage(1);
     setDone(false);
+    setFailed(false);
     setLoading(true);
   }, [type, genre, sort]);
 
@@ -60,12 +63,16 @@ function Inner() {
         setPages((prev) => [...prev, ...items]);
         if (page >= Math.min(d.total_pages, 20)) setDone(true);
       })
-      .catch(() => alive && setDone(true))
+      .catch(() => {
+        if (!alive) return;
+        setFailed(true);
+        setDone(true);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [type, genre, sort, page, done]);
+  }, [type, genre, sort, page, done, reloadKey]);
 
   const loadMore = useCallback(() => {
     if (!loading && !done) setPage((p) => p + 1);
@@ -74,6 +81,7 @@ function Inner() {
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver((e) => {
       if (e[0].isIntersecting) loadMore();
     }, { rootMargin: '600px' });
@@ -117,6 +125,22 @@ function Inner() {
           </button>
         ))}
       </div>
+
+      {failed && pages.length === 0 && (
+        <div className="py-24 text-center">
+          <p className="text-sm text-muted">تعذّر الوصول إلى TMDB. تحقّق من اتصالك بالإنترنت.</p>
+          <button
+            onClick={() => {
+              setFailed(false);
+              setDone(false);
+              setReloadKey((k) => k + 1);
+            }}
+            className="mt-5 rounded-full border border-white/20 px-5 py-2 text-xs font-bold text-white/80 hover:border-white/50 hover:text-white"
+          >
+            إعادة المحاولة
+          </button>
+        </div>
+      )}
 
       <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
         {pages.map((m) => (

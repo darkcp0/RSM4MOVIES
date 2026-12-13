@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Card from './Card';
@@ -26,30 +26,44 @@ export default function Row({
   const scroller = useRef<HTMLDivElement | null>(null);
   const started = useRef(false);
 
+  const load = useCallback(() => {
+    if (started.current) return;
+    started.current = true;
+    setFailed(false);
+    tmdb<{ results: Media[] }>(path, params)
+      .then((d) => setItems((d.results ?? []).filter((m) => m.poster_path || m.backdrop_path)))
+      .catch(() => setFailed(true));
+  }, [path, params]);
+
+  const retry = () => {
+    started.current = false;
+    setItems(null);
+    load();
+  };
+
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    // older mobile browsers: fetch straight away instead of waiting for a scroll event
+    if (typeof IntersectionObserver === 'undefined') {
+      load();
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries[0].isIntersecting || started.current) return;
-        started.current = true;
-        tmdb<{ results: Media[] }>(path, params)
-          .then((d) => setItems((d.results ?? []).filter((m) => m.poster_path || m.backdrop_path)))
-          .catch(() => setFailed(true));
+        if (entries[0].isIntersecting) load();
       },
       { rootMargin: '500px' }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [path, params]);
+  }, [load]);
 
   const nudge = (dir: 1 | -1) => {
     const el = scroller.current;
     if (!el) return;
     el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.85), behavior: 'smooth' });
   };
-
-  if (failed) return null;
 
   return (
     <section ref={wrap as never} className="group/row relative mt-7">
@@ -68,11 +82,20 @@ export default function Row({
         </div>
       </div>
 
-      <div ref={scroller} className="row-scroll no-bar flex gap-2 overflow-x-auto px-4 pb-3 sm:px-8">
-        {items
-          ? items.slice(0, 20).map((m, i) => <Card key={`${m.id}-${i}`} item={m} rank={ranked ? i + 1 : undefined} />)
-          : Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}
-      </div>
+      {failed ? (
+        <div className="mx-4 flex items-center gap-3 rounded-md border border-white/10 bg-white/[0.03] px-4 py-4 text-xs text-muted sm:mx-8">
+          <span>تعذّر تحميل هذا القسم.</span>
+          <button onClick={retry} className="rounded-full border border-white/20 px-3 py-1 font-bold text-white/80 hover:border-white/50 hover:text-white">
+            إعادة المحاولة
+          </button>
+        </div>
+      ) : (
+        <div ref={scroller} className="row-scroll no-bar flex gap-2 overflow-x-auto px-4 pb-3 sm:px-8">
+          {items
+            ? items.slice(0, 20).map((m, i) => <Card key={`${m.id}-${i}`} item={m} rank={ranked ? i + 1 : undefined} />)
+            : Array.from({ length: 8 }).map((_, i) => <CardSkeleton key={i} />)}
+        </div>
+      )}
     </section>
   );
 }

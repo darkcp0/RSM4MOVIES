@@ -33,6 +33,7 @@ export function HeroSkeleton() {
         <div className="skeleton h-3 w-4/5 rounded" />
         <div className="skeleton h-10 w-44 rounded" />
       </div>
+      <p className="absolute inset-x-0 bottom-4 text-center text-xs text-white/50">جارٍ تحميل الأفلام والمسلسلات…</p>
     </div>
   );
 }
