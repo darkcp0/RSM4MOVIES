@@ -29,7 +29,19 @@ function Inner() {
     });
   }, [params]);
 
-  const video: Video | null = useMemo(() => (data ? trailerOf(data.videos) : null), [data]);
+  const [extraVideo, setExtraVideo] = useState<Video | null>(null);
+
+  useEffect(() => {
+    if (!data || !params?.id) return;
+    if (trailerOf(data.videos)) return;
+    import('@/lib/tmdb').then(({ tmdb }) => {
+      tmdb<{ results: Video[] }>(`/${params.type}/${params.id}/videos`, { language: 'en-US' })
+        .then((v) => setExtraVideo(trailerOf(v)))
+        .catch(() => setExtraVideo(null));
+    });
+  }, [data, params]);
+
+  const video: Video | null = useMemo(() => (data ? trailerOf(data.videos) ?? extraVideo : null), [data, extraVideo]);
 
   if (!hasKey()) return <div className="pt-16"><EmptyKey /></div>;
 

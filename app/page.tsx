@@ -27,7 +27,7 @@ export default function HomePage() {
         setHero(pick);
         const type = pick.media_type === 'tv' ? 'tv' : 'movie';
         try {
-          const v = await tmdb<{ results: Video[] }>(`/${type}/${pick.id}/videos`);
+          const v = await tmdb<{ results: Video[] }>(`/${type}/${pick.id}/videos`, { language: 'en-US' });
           setVideo(trailerOf(v));
         } catch {
           setVideo(null);
