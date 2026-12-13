@@ -92,6 +92,8 @@ export function trailerOf(videos?: { results: Video[] }): Video | null {
     yt.find((v) => v.type === 'Trailer' && v.official) ||
     yt.find((v) => v.type === 'Trailer') ||
     yt.find((v) => v.type === 'Teaser') ||
+    yt.find((v) => v.type === 'Featurette') ||
+    yt.find((v) => v.type === 'Clip') ||
     yt[0] ||
     null
   );
