@@ -1,0 +1,5 @@
+:HL["/RSM4MOVIES/_next/static/chunks/2cy366_z_txuz.css","style"]
+:HL["/RSM4MOVIES/tmdb-logo.svg","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"z_EE3QyXGh5AUdQ_BZu_I","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
