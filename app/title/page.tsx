@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock, Play, Star } from 'lucide-react';
 import TrailerModal from '@/components/TrailerModal';
+import BookmarkButton from '@/components/BookmarkButton';
 import Card from '@/components/Card';
 import EmptyKey from '@/components/EmptyKey';
 import { hasKey } from '@/lib/config';
@@ -185,6 +186,7 @@ function Inner() {
                   <Play size={17} className="fill-black" strokeWidth={0} /> ابحث عن الإعلان على يوتيوب
                 </a>
               )}
+              <BookmarkButton item={data} variant="detail" />
               <Link href="/" className="inline-flex items-center gap-1 rounded px-3 py-2.5 text-sm font-bold text-white/70 hover:text-white">
                 <ArrowRight size={16} /> الرئيسية
               </Link>

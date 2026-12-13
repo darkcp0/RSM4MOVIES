@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Bookmark, Search, Sparkles, X } from 'lucide-react';
+import ReleaseBell from './ReleaseBell';
 
 export default function Nav() {
   const router = useRouter();
@@ -34,6 +35,8 @@ export default function Nav() {
           <Link href="/" className="hover:text-white">الرئيسية</Link>
           <Link href="/browse/?type=movie" className="hover:text-white">أفلام</Link>
           <Link href="/browse/?type=tv" className="hover:text-white">مسلسلات</Link>
+          <Link href="/new/" className="hover:text-white">جديد</Link>
+          <Link href="/list/" className="hover:text-white">قائمتي</Link>
           <Link href="/search/" className="hover:text-white">بحث</Link>
         </nav>
         <form onSubmit={submit} className={`mr-auto items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 ${open ? 'flex' : 'hidden sm:flex'}`}>
@@ -46,9 +49,18 @@ export default function Nav() {
           />
           {q && <button type="button" onClick={() => setQ('')} aria-label="مسح"><X size={14} className="text-white/50" /></button>}
         </form>
-        <button onClick={() => setOpen((v) => !v)} className="mr-auto grid h-9 w-9 place-items-center rounded-full border border-white/15 sm:hidden" aria-label="بحث">
-          <Search size={16} />
-        </button>
+        <div className="mr-auto flex items-center gap-2 md:mr-0">
+          <Link href="/new/" aria-label="جديد هاد الأسبوع" className="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 hover:text-white">
+            <Sparkles size={16} />
+          </Link>
+          <Link href="/list/" aria-label="قائمتي" className="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 hover:text-white">
+            <Bookmark size={16} />
+          </Link>
+          <ReleaseBell />
+          <button onClick={() => setOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full border border-white/15 sm:hidden" aria-label="بحث">
+            <Search size={16} />
+          </button>
+        </div>
       </div>
     </header>
   );

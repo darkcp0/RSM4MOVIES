@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Info, Play, Star } from 'lucide-react';
 import { hrefOf, img, titleOf, typeOf, yearOf, type Media } from '@/lib/tmdb';
 import { genreName } from '@/lib/genres';
+import BookmarkButton from './BookmarkButton';
 
 export default function Card({ item, rank }: { item: Media; rank?: number }) {
   const poster = img(item.poster_path, 'w342');
@@ -43,6 +44,10 @@ export default function Card({ item, rank }: { item: Media; rank?: number }) {
           </div>
         </div>
       </Link>
+
+      <div className="absolute left-1.5 top-1.5 z-20">
+        <BookmarkButton item={item} />
+      </div>
 
       {typeof rank === 'number' && (
         <span className="pointer-events-none absolute -right-1 -top-2 z-10 rounded bg-brand px-1.5 py-0.5 text-[10px] font-black">{rank}</span>

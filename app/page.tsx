@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import Hero from '@/components/Hero';
 import Row from '@/components/Row';
 import ProviderRows from '@/components/ProviderRows';
+import Top10Row from '@/components/Top10Row';
 import TrailerModal from '@/components/TrailerModal';
 import EmptyKey from '@/components/EmptyKey';
 import { HeroSkeleton } from '@/components/Skeletons';
@@ -87,6 +88,7 @@ export default function HomePage() {
       {hero ? <Hero item={hero} video={video} onPlay={() => setOpenTrailer(true)} /> : <div className="pt-16"><HeroSkeleton /></div>}
 
       <div className="-mt-16 sm:-mt-24">
+        <Top10Row />
         {rows.map((r, i) => (
           <Fragment key={r.title}>
             <Row title={r.title} path={r.path} params={(r as { params?: Record<string, string | number> }).params} moreHref={r.moreHref} ranked={(r as { ranked?: boolean }).ranked} />
